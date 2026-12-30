@@ -53,6 +53,17 @@ class TaxServiceTest {
                 .hasMessage("GST rate must be 0, 5, 18 or 40");
     }
 
+    @Test
+    void halfPaisaRoundsUp() {
+        Invoice invoice = invoice("Karnataka");
+        invoice.addItem(item("1", "374.25", "18"));
+
+        service.calculate(invoice);
+
+        assertThat(invoice.getItems().get(0).getIgst())
+                .isEqualByComparingTo("67.37");
+    }
+
     private Invoice example(String state) {
         Invoice invoice = invoice(state);
         invoice.addItem(item("3", "249.50", "18"));
