@@ -39,6 +39,30 @@ export default function CreateInvoice() {
   const submit = async e => {
     e.preventDefault()
     setError('')
+    if (!customer.customerName.trim()) {
+      setError('Customer name is required')
+      return
+    }
+    if (!customer.customerState.trim()) {
+      setError('Customer state is required')
+      return
+    }
+    if (!customer.invoiceDate) {
+      setError('Invoice date is required')
+      return
+    }
+    if (items.some(item => !item.description.trim())) {
+      setError('Item description is required')
+      return
+    }
+    if (items.some(item => Number(item.quantity) <= 0)) {
+      setError('Quantity must be greater than 0')
+      return
+    }
+    if (items.some(item => Number(item.unitPrice) <= 0)) {
+      setError('Unit price must be greater than 0')
+      return
+    }
     setSaving(true)
     try {
       const res = await axios.post('/api/invoices', { ...customer, items })
@@ -67,7 +91,7 @@ export default function CreateInvoice() {
         </div>
       </div>
 
-      <form className="invoice-form" onSubmit={submit} noValidate>
+      <form className="invoice-form" onSubmit={submit}>
         {error && <div className="alert alert-error">{error}</div>}
 
         <section className="panel">
@@ -76,18 +100,18 @@ export default function CreateInvoice() {
             <label className="field">
               <span>Customer name</span>
               <input name="customerName" placeholder="e.g. Ravi Traders"
-                value={customer.customerName} onChange={changeCustomer} />
+                value={customer.customerName} onChange={changeCustomer} required />
             </label>
             <label className="field">
               <span>State</span>
-              <select name="customerState" value={customer.customerState} onChange={changeCustomer}>
+              <select name="customerState" value={customer.customerState} onChange={changeCustomer} required>
                 {STATES.map(state => <option key={state}>{state}</option>)}
               </select>
             </label>
             <label className="field">
               <span>Invoice date</span>
               <input type="date" name="invoiceDate"
-                value={customer.invoiceDate} onChange={changeCustomer} />
+                value={customer.invoiceDate} onChange={changeCustomer} required />
             </label>
           </div>
         </section>
@@ -104,28 +128,30 @@ export default function CreateInvoice() {
               <div className="item-card" key={i}>
                 <div className="item-card-heading">
                   <div><span className="item-number">{i + 1}</span><strong>Item</strong></div>
-                  <button type="button" className="remove-item"
-                    onClick={() => setItems(items.filter((_, x) => x !== i))}>Remove</button>
+                  {items.length > 1 && (
+                    <button type="button" className="remove-item"
+                      onClick={() => setItems(items.filter((_, x) => x !== i))}>Remove</button>
+                  )}
                 </div>
                 <div className="item-grid">
                   <label className="field">
                     <span>Description</span>
                     <input name="description" value={item.description}
-                      onChange={e => changeItem(i, e)} />
+                      onChange={e => changeItem(i, e)} required />
                   </label>
                   <label className="field">
                     <span>Quantity</span>
-                    <input type="number" name="quantity" value={item.quantity}
-                      onChange={e => changeItem(i, e)} />
+                    <input type="number" name="quantity" min="0.01" step="0.01"
+                      value={item.quantity} onChange={e => changeItem(i, e)} required />
                   </label>
                   <label className="field">
                     <span>Unit price (₹)</span>
-                    <input type="number" name="unitPrice" value={item.unitPrice}
-                      onChange={e => changeItem(i, e)} />
+                    <input type="number" name="unitPrice" min="0.01" step="0.01"
+                      value={item.unitPrice} onChange={e => changeItem(i, e)} required />
                   </label>
                   <label className="field">
                     <span>GST rate</span>
-                    <select name="gstRate" value={item.gstRate} onChange={e => changeItem(i, e)}>
+                    <select name="gstRate" value={item.gstRate} onChange={e => changeItem(i, e)} required>
                       {['0', '5', '18', '40'].map(r => <option key={r} value={r}>{r}%</option>)}
                     </select>
                   </label>
