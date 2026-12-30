@@ -44,9 +44,18 @@ public class Invoice {
     }
 
     public void addPayment(Payment payment) {
+        BigDecimal amount = payment.getAmount();
+
+        if (amount.signum() <= 0) {
+            throw new IllegalArgumentException("Amount must be greater than 0");
+        }
+        if (amount.compareTo(getBalance()) > 0) {
+            throw new IllegalArgumentException("Amount cannot be more than the balance");
+        }
+
         payment.setInvoice(this);
         payments.add(payment);
-        paidAmount = paidAmount.add(payment.getAmount());
+        paidAmount = paidAmount.add(amount);
     }
 
     public BigDecimal getBalance() {
